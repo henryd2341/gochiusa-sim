@@ -1,7 +1,9 @@
 {
   "scripts": {
     "build:dev": "webpack --mode development",
-    "build": "webpack --mode production",
+    "build": "node scripts/build-skin.mjs && webpack --mode production",
+    "build:ui": "node scripts/build-skin.mjs && node --check dist/gochiusa-ui.mjs && node tests/ui.test.mjs",
+    "build:skin": "pnpm run build:ui && node tavern_sync.mjs bundle gochiusa && node tests/skin.test.mjs",
     "watch": "webpack --mode development --watch --progress",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css,scss,html,vue}\" --no-error-on-unmatched-pattern",
     "lint": "eslint",

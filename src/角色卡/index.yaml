@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://testingcf.jsdelivr.net/gh/StageDog/tavern_sync/dist/schema/character.zh.json
 头像: 头像
-版本: "1.0"
+版本: "2.0"
 作者: "Discord: @TripleMintIceCream"
 备注: 本卡仅发布于类脑，禁止无授权二传。
 
@@ -745,11 +745,23 @@
 
 扩展字段:
   正则:
-    - 正则名称: 前端
+    - 正则名称: 整理剧情正文（仅显示）
       id: 6d422803-409b-439b-90a4-e07cec1d8d94
       启用: true
-      查找表达式: /^(?![\s\S]*(?:【看到我说明你正则没开】|<StatusPlaceHolderImpl\b[^>]*\/?>))[\s\S]*$/
-      文件: 正则\前端
+      查找表达式: /<UpdateVariable>[\s\S]*?(?:<\/UpdateVariable>|$)/gi
+      内容: ""
+      来源:
+        用户输入: false
+        AI输出: true
+      作用于:
+        仅格式显示: true
+        仅格式提示词: false
+
+    - 正则名称: 折叠历史行动
+      id: b18bc186-5b22-4268-a383-8cdb00f25ced
+      启用: true
+      查找表达式: /<OPTIONS>([\s\S]*?)<\/OPTIONS>/gi
+      内容: '<details><summary>当时的可选行动</summary>$1</details>'
       来源:
         用户输入: false
         AI输出: true
@@ -794,11 +806,11 @@
         仅格式显示: true
         仅格式提示词: false
 
-    - 正则名称: 正则与网络检测
+    - 正则名称: 内置开场指引
       id: ad3b291c-4324-4085-995d-020576b1f46a
       启用: true
       查找表达式: 【看到我说明你正则没开】
-      文件: 正则\正则与网络检测
+      内容: 欢迎来到木结构小镇。用这条消息的左右切换按钮选择内置开场。若没有小镇工具栏，请启用本卡的酒馆助手脚本。
       来源:
         用户输入: true
         AI输出: true
@@ -1072,15 +1084,23 @@
             registerMvuSchema(Schema);
           });
 
-      - 名称: 移除非最新楼层
-        id: 0c99a5df-48ae-47c8-9b00-4ebbef7419f9
+      - 名称: 木结构小镇 · 聊天界面
+        id: 8aa8df0e-f103-477f-b08b-53d634c64494
         启用: true
         类型: 脚本
-        内容: |-
-          $(() => {
-            // 移除除了最后一楼以外的楼层
-            $('#chat > .mes').not('.last_mes').remove();
-          })
+        内容: |
+          try {
+            const { start } = await import('https://henryd2341.github.io/gochiusa-sim/dist/gochiusa-ui.mjs');
+            if (window.frameElement?.isConnected) start();
+          } catch (error) {
+            console.error('[木结构小镇] 界面未加载', error);
+            if (window.frameElement?.isConnected) toastr.warning('小镇界面未加载。可继续原生聊天，或在网络恢复后刷新酒馆。');
+          }
+        按钮:
+          启用: true
+          按钮列表:
+            - 名称: 切换小镇界面
+              可见: true
 
     变量: {}
 
